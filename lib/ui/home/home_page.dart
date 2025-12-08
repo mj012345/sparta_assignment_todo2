@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:to_do_app/ui/home/home_view_model.dart';
 import 'package:to_do_app/ui/home/widgets/add_todo_sheet.dart';
 import 'package:to_do_app/ui/home/widgets/no_todo.dart';
 import 'package:to_do_app/ui/home/widgets/todo_list.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends ConsumerWidget {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final todos = ref.watch(homeViewModelProvider);
+
     return Scaffold(
       backgroundColor: Colors.grey.shade400,
       appBar: AppBar(
         title: Text("스파르타's Task"),
         backgroundColor: Colors.grey.shade200,
       ),
-      body: TodoList(),
+      body: todos.isEmpty ? NoToDo() : TodoList(todos: todos),
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.red,
         shape: CircleBorder(),
@@ -20,7 +24,7 @@ class HomePage extends StatelessWidget {
         onPressed: () {
           showModalBottomSheet(
             context: context,
-            isScrollControlled: true, // 키보드 올라오면 같이 올라감
+            isScrollControlled: true,
             builder: (_) => AddTodoSheet(),
           );
         },
@@ -28,10 +32,3 @@ class HomePage extends StatelessWidget {
     );
   }
 }
-
-
-// Future<void> onSave() async {
-//   // ## 유효성 체크
-//   Navigator.pop(context, data);
-// }
-

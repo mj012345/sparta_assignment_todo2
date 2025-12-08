@@ -1,13 +1,17 @@
-class Todo {
-  final String title;
-  final String content;
-  final bool isDone;
-  final bool favorite;
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  Todo({
-    required this.title,
-    required this.content,
-    this.isDone = false,
-    this.favorite = false,
-  });
+part 'todo.freezed.dart';
+part 'todo.g.dart';
+
+@freezed
+class Todo with _$Todo {
+  const factory Todo({
+    required String id,
+    required String title,
+    required String content,
+    @Default(false) bool isDone,
+    @Default(false) bool favorite,
+  }) = _Todo;
+
+  factory Todo.fromJson(Map<String, dynamic> json) => _$TodoFromJson(json);
 }

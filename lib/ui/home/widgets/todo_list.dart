@@ -1,47 +1,85 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:to_do_app/data/model/todo.dart';
+import 'package:to_do_app/ui/home/home_view_model.dart';
 
-final dummyTodos = [
-  Todo(title: '111', content: '222내용', isDone: true, favorite: true),
-  Todo(title: '과제 완료', content: 'Firebase 연동', isDone: true, favorite: true),
-  Todo(title: '운동하기', content: '30분 달리기', isDone: true, favorite: true),
-];
+class TodoList extends ConsumerWidget {
+  final List<Todo> todos;
 
-class TodoList extends StatelessWidget {
+  const TodoList({required this.todos});
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: const EdgeInsets.all(20.0),
       child: ListView.builder(
-        itemCount: dummyTodos.length,
+        itemCount: todos.length,
         itemBuilder: (context, index) {
-          final todo = dummyTodos[index];
+          final todo = todos[index];
           return Container(
             decoration: BoxDecoration(
               color: Colors.grey.shade300,
               borderRadius: BorderRadius.circular(10),
             ),
             margin: EdgeInsets.only(
-              bottom: index == dummyTodos.length - 1 ? 40 : 20,
+              bottom: index == todos.length - 1 ? 40 : 20,
             ),
-            child: Column(
-              children: [
-                Container(
-                  child: Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: Row(
-                      children: [
-                        Icon(Icons.circle, size: 24, color: Colors.white),
-                        SizedBox(width: 10),
-                        Text(todo.title),
-                        Spacer(),
-                        Icon(Icons.star, size: 24, color: Colors.white),
-                        Icon(Icons.delete, size: 24, color: Colors.white),
-                      ],
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Row(
+                children: [
+                  // 체크박스
+                  IconButton(
+                    icon: Icon(
+                      todo.isDone ? Icons.check_circle : Icons.circle_outlined,
+                      size: 24,
+                      color: todo.isDone ? Colors.green : Colors.grey,
+                    ),
+                    onPressed: () {
+                      ref
+                          .read(homeViewModelProvider.notifier)
+                          .checkDone(todo.id);
+                    },
+                  ),
+                  SizedBox(width: 10),
+
+                  // 제목
+                  Expanded(
+                    child: Text(
+                      todo.title,
+                      style: TextStyle(
+                        decoration: todo.isDone
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
                     ),
                   ),
-                ),
-              ],
+
+                  // 즐겨찾기
+                  IconButton(
+                    icon: Icon(
+                      todo.favorite ? Icons.star : Icons.star_border,
+                      size: 24,
+                      color: todo.favorite ? Colors.amber : Colors.grey,
+                    ),
+                    onPressed: () {
+                      ref
+                          .read(homeViewModelProvider.notifier)
+                          .checkFavorite(todo.id);
+                    },
+                  ),
+
+                  // 삭제
+                  IconButton(
+                    icon: Icon(Icons.delete, size: 24, color: Colors.black),
+                    onPressed: () {
+                      ref
+                          .read(homeViewModelProvider.notifier)
+                          .deleteTodo(todo.id);
+                    },
+                  ),
+                ],
+              ),
             ),
           );
         },
