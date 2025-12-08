@@ -1,12 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:to_do_app/data/model/todo.dart';
 import 'package:to_do_app/ui/home/home_view_model.dart';
 
 class AddTodoSheet extends ConsumerWidget {
+  final Todo? initialTodo;
+
+  const AddTodoSheet({super.key, this.initialTodo});
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final titleController = TextEditingController();
-    final contentController = TextEditingController();
+    final titleController = TextEditingController(
+      text: initialTodo?.title ?? '',
+    );
+    final contentController = TextEditingController(
+      text: initialTodo?.content ?? '',
+    );
 
     return Padding(
       padding: EdgeInsets.only(
@@ -19,15 +28,32 @@ class AddTodoSheet extends ConsumerWidget {
             CustomInputField(hintText: '제목', controller: titleController),
             CustomInputField(hintText: '내용', controller: contentController),
             ElevatedButton(
-              onPressed: () {
+              onPressed: () async {
                 final title = titleController.text.trim();
                 final content = contentController.text.trim();
 
                 if (title.isNotEmpty) {
-                  ref
-                      .read(homeViewModelProvider.notifier)
-                      .addTodo(title, content);
-                  Navigator.pop(context);
+                  try {
+                    if (initialTodo == null) {
+                      await ref
+                          .read(homeViewModelProvider.notifier)
+                          .addTodo(title, content);
+                    } else {
+                      await ref
+                          .read(homeViewModelProvider.notifier)
+                          .updateTodo(
+                            id: initialTodo!.id,
+                            title: title,
+                            content: content,
+                          );
+                    }
+
+                    if (context.mounted) Navigator.pop(context);
+                  } catch (e) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text('저장 실패: $e')));
+                  }
                 }
               },
               style: ElevatedButton.styleFrom(
@@ -36,7 +62,7 @@ class AddTodoSheet extends ConsumerWidget {
                 shape: RoundedRectangleBorder(),
               ),
               child: Text(
-                '저장',
+                initialTodo == null ? '저장' : '수정',
                 style: TextStyle(
                   fontSize: 18,
                   color: Colors.white,

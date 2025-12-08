@@ -8,7 +8,7 @@ import 'package:to_do_app/ui/home/widgets/todo_list.dart';
 class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final todos = ref.watch(homeViewModelProvider);
+    final todosAsync = ref.watch(homeViewModelProvider);
 
     return Scaffold(
       backgroundColor: Colors.grey.shade400,
@@ -16,7 +16,11 @@ class HomePage extends ConsumerWidget {
         title: Text("스파르타's Task"),
         backgroundColor: Colors.grey.shade200,
       ),
-      body: todos.isEmpty ? NoToDo() : TodoList(todos: todos),
+      body: todosAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, __) => Center(child: Text('불러오기 실패: $e')),
+        data: (todos) => todos.isEmpty ? NoToDo() : TodoList(todos: todos),
+      ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.red,
         shape: CircleBorder(),

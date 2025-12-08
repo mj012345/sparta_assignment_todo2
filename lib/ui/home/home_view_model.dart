@@ -1,47 +1,93 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:to_do_app/data/model/todo.dart';
+import 'package:to_do_app/data/repository/todo_repository.dart';
 
-final homeViewModelProvider = NotifierProvider<HomeViewModel, List<Todo>>(() {
-  return HomeViewModel();
+final todoRepositoryProvider = Provider<TodoRepository>((ref) {
+  return TodoRepository();
 });
 
-class HomeViewModel extends Notifier<List<Todo>> {
+final homeViewModelProvider = AsyncNotifierProvider<HomeViewModel, List<Todo>>(
+  HomeViewModel.new,
+);
+
+class HomeViewModel extends AsyncNotifier<List<Todo>> {
+  late final TodoRepository _repository;
+
   @override
-  List<Todo> build() {
-    return [
-      Todo(id: '1', title: '플러터 공부', content: 'MVVM 패턴'),
-      Todo(id: '2', title: '과제 완료', content: 'Firebase 연동'),
-    ];
+  Future<List<Todo>> build() async {
+    _repository = ref.read(todoRepositoryProvider);
+    return _repository.getTodos();
   }
 
-  void addTodo(String title, String content) {
-    final newTodo = Todo(
-      id: DateTime.now().toString(),
-      title: title,
-      content: content,
-    );
-    state = [...state, newTodo];
+  Future<void> refresh() async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() => _repository.getTodos());
   }
 
-  void deleteTodo(String id) {
-    state = state.where((todo) => todo.id != id).toList();
+  Future<void> addTodo(String title, String content) async {
+    final previous = state.value ?? [];
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() async {
+      final newTodo = await _repository.addTodo(title: title, content: content);
+      return [newTodo, ...previous];
+    });
   }
 
-  void checkDone(String id) {
-    state = state.map((todo) {
-      if (todo.id == id) {
-        return todo.copyWith(isDone: !todo.isDone);
-      }
-      return todo;
-    }).toList();
+  Future<void> deleteTodo(String id) async {
+    final previous = state.value ?? [];
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() async {
+      await _repository.deleteTodo(id);
+      return previous.where((todo) => todo.id != id).toList();
+    });
   }
 
-  void checkFavorite(String id) {
-    state = state.map((todo) {
-      if (todo.id == id) {
-        return todo.copyWith(favorite: !todo.favorite);
-      }
-      return todo;
-    }).toList();
+  Future<void> checkDone(String id) async {
+    final previous = state.value ?? [];
+    final target = previous.firstWhere((todo) => todo.id == id);
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() async {
+      await _repository.toggleDone(id, target.isDone);
+      return previous
+          .map(
+            (todo) =>
+                todo.id == id ? todo.copyWith(isDone: !todo.isDone) : todo,
+          )
+          .toList();
+    });
+  }
+
+  Future<void> checkFavorite(String id) async {
+    final previous = state.value ?? [];
+    final target = previous.firstWhere((todo) => todo.id == id);
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() async {
+      await _repository.toggleFavorite(id, target.favorite);
+      return previous
+          .map(
+            (todo) =>
+                todo.id == id ? todo.copyWith(favorite: !todo.favorite) : todo,
+          )
+          .toList();
+    });
+  }
+
+  Future<void> updateTodo({
+    required String id,
+    required String title,
+    required String content,
+  }) async {
+    final previous = state.value ?? [];
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() async {
+      await _repository.updateTodo(id: id, title: title, content: content);
+      return previous
+          .map(
+            (todo) => todo.id == id
+                ? todo.copyWith(title: title, content: content)
+                : todo,
+          )
+          .toList();
+    });
   }
 }
