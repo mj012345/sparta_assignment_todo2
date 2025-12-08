@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "975734443202",
+    "project_id": "sparta-assignment-todo2",
+    "storage_bucket": "sparta-assignment-todo2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:975734443202:android:ccabe90b7e3e19ede93f5b",
+        "android_client_info": {
+          "package_name": "com.example.to_do_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDBJ0At0Q4rzfo5SCwoYpDmlcldkH9gctk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
